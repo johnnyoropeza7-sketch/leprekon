@@ -77,7 +77,6 @@ button{background:#0a84ff;margin-top:12px}
 const $=id=>document.getElementById(id);
 const ver=id=>document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id===id));
 const hash=location.hash.match(/^#v=(.+)/);
-hash?espectador():mago();
 
 function parse(t){return t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf(' ');return i<0?['',l]:[l.slice(0,i),l.slice(i+1)]})}
 
@@ -215,5 +214,6 @@ function mago(){
   c.url?foto():ajustes();
   guardar();
 }
+hash?espectador():mago();
 </script>
 </body></html>
