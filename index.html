@@ -49,7 +49,7 @@ button{background:#0a84ff;margin-top:12px}
 <div id="cfg" class="v">
 <h2>Ajustes secretos</h2>
 <label>URL de Supabase</label><input id="url" placeholder="https://xxxx.supabase.co">
-<label>Clave anon (pública)</label><input id="key">
+<label>Clave publishable (sb_publishable_…)</label><input id="key">
 <label>Objetos (uno por línea: emoji y nombre)</label><textarea id="lista" rows="8"></textarea>
 <label>Tu fondo falso (imagen o captura de pantalla)</label><input type="file" id="fFoto" accept="image/*">
 <label>Tipo de letra</label><select id="font"><option>Permanent Marker</option><option>Caveat</option><option>Rock Salt</option><option>Shadows Into Light</option><option>Indie Flower</option><option>Gochi Hand</option></select>
@@ -81,7 +81,7 @@ function espectador(){
   d.o.forEach(([e,n])=>{const s=document.createElement('section');s.dataset.n=n;const b=document.createElement('b');b.textContent=e;const h=document.createElement('h2');h.textContent=n;s.append(b,h);box.append(s)});
   let actual='',fin=false,t;
   const enviar=ev=>fetch(d.u+'/realtime/v1/api/broadcast',{method:'POST',keepalive:true,
-    headers:{'Content-Type':'application/json',apikey:d.k,Authorization:'Bearer '+d.k},
+    headers:{'Content-Type':'application/json',apikey:d.k,...(d.k.startsWith('sb_')?{}:{Authorization:'Bearer '+d.k})},
     body:JSON.stringify({messages:[{topic:d.s,event:ev,payload:{n:actual}}]})}).catch(()=>{});
   const centro=()=>box.children[Math.round(box.scrollTop/box.clientHeight)]?.dataset.n||'';
   box.onscroll=()=>{clearTimeout(t);t=setTimeout(()=>{if(fin)return;actual=centro();if(actual)enviar('viendo')},400)};
@@ -185,7 +185,7 @@ function mago(){
   const despierto=()=>navigator.wakeLock?.request('screen').catch(()=>{});despierto();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)despierto()});
   const s=document.createElement('script');
-  s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
+  s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.76.0/dist/umd/supabase.min.js';
   s.onload=conectar;document.head.append(s);
   c.url?foto():ajustes();
   guardar();
