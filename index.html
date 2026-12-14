@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Inicio</title>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Permanent+Marker&family=Rock+Salt&family=Shadows+Into+Light&family=Indie+Flower&family=Gochi+Hand&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,system-ui,sans-serif;background:#000;color:#fff;min-height:100dvh}
+.v{display:none}.v.on{display:block}
+header{text-align:center;padding:calc(env(safe-area-inset-top) + 12px) 0 10px;font-weight:600}
+header small{display:block;color:#999;font-weight:400}
+canvas{display:block;width:100%;max-height:75dvh;object-fit:contain}
+#c{position:fixed;inset:0;width:100%;height:100%;max-height:none;object-fit:cover}
+#dot{position:fixed;left:8px;bottom:8px;width:6px;height:6px;border-radius:3px;background:#333}
+#nom{position:fixed;bottom:8px;width:100%;text-align:center;color:#555;font-size:13px}
+#cfg,#qr{padding:calc(env(safe-area-inset-top) + 16px) 16px 40px;background:#1c1c1e;min-height:100dvh}
+label{display:block;margin:14px 0 4px;color:#aaa;font-size:14px}
+input,textarea,select,button{width:100%;padding:11px;border-radius:10px;border:0;background:#2c2c2e;color:#fff;font-size:16px}
+button{background:#0a84ff;margin-top:12px}
+#prev{touch-action:none;margin-top:8px}
+#qr{background:#fff;color:#000;text-align:center}
+#qr img{width:80vw;max-width:340px;margin:30px auto;display:block;image-rendering:pixelated}
+#esp{height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;background:#fff;color:#111}
+#esp section{height:100dvh;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+#esp b{font-size:40vw;line-height:1.2;font-weight:400}
+#esp h2{font-size:30px}
+</style></head><body>
+
+<div id="foto" class="v"><canvas id="c"></canvas><div id="nom"></div><i id="dot"></i></div>
+
+<div id="cfg" class="v">
+<h2>Ajustes secretos</h2>
+<label>URL de Supabase</label><input id="url" placeholder="https://xxxx.supabase.co">
+<label>Clave anon (pública)</label><input id="key">
+<label>Objetos (uno por línea: emoji y nombre)</label><textarea id="lista" rows="8"></textarea>
+<label>Tu fondo falso (imagen o captura de pantalla)</label><input type="file" id="fFoto" accept="image/*">
+<label>Tipo de letra</label><select id="font"><option>Permanent Marker</option><option>Caveat</option><option>Rock Salt</option><option>Shadows Into Light</option><option>Indie Flower</option><option>Gochi Hand</option></select>
+<label>Color</label><input type="color" id="color">
+<label>Tamaño</label><input type="range" id="size" min="4" max="30">
+<label>Inclinación</label><input type="range" id="rot" min="-30" max="30">
+<label>Mi letra: elige el objeto y sube la foto de esa palabra escrita en papel blanco</label>
+<select id="obj"></select><input type="file" id="fLetra" accept="image/*"><button id="quitar">Quitar mi letra de este objeto</button>
+<label>Arrastra con el dedo para colocar el texto sobre el fondo</label><canvas id="prev"></canvas>
+<button id="verQR">Guardar y mostrar QR</button><button id="volver">Guardar y ver el fondo</button>
+</div>
+
+<div id="qr" class="v"><h2>Escanea con tu cámara</h2><img id="qrimg" alt="Código QR"><button id="listo">Listo</button></div>
+<div id="esp" class="v"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const ver=id=>document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id===id));
+const hash=location.hash.match(/^#v=(.+)/);
+hash?espectador():mago();
+
+function parse(t){return t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf(' ');return i<0?['',l]:[l.slice(0,i),l.slice(i+1)]})}
+
+function espectador(){
+  const d=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(hash[1])))));
+  document.title='Objetos';
+  const box=$('esp');ver('esp');
+  box.innerHTML='<section><h2>Desliza hacia arriba</h2><p>Quédate en un objeto y memorízalo</p></section>';
+  d.o.forEach(([e,n])=>{const s=document.createElement('section');s.dataset.n=n;const b=document.createElement('b');b.textContent=e;const h=document.createElement('h2');h.textContent=n;s.append(b,h);box.append(s)});
+  let actual='',fin=false,t;
+  const enviar=ev=>fetch(d.u+'/realtime/v1/api/broadcast',{method:'POST',keepalive:true,
+    headers:{'Content-Type':'application/json',apikey:d.k,Authorization:'Bearer '+d.k},
+    body:JSON.stringify({messages:[{topic:d.s,event:ev,payload:{n:actual}}]})}).catch(()=>{});
+  const centro=()=>box.children[Math.round(box.scrollTop/box.clientHeight)]?.dataset.n||'';
+  box.onscroll=()=>{clearTimeout(t);t=setTimeout(()=>{if(fin)return;actual=centro();if(actual)enviar('viendo')},400)};
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden||fin)return;
+    actual=centro();if(!actual)return;
+    fin=true;enviar('fin');
+    box.innerHTML='<section><h2>Ya está en tu mente</h2></section>';
+  });
+}
+
+function mago(){
+  const base={url:'',key:'',sala:'s'+Math.random().toString(36).slice(2,10),
+    lista:'🔑 Llave\n⌚ Reloj\n☂️ Paraguas\n📷 Cámara\n🎸 Guitarra\n✂️ Tijeras\n🕯️ Vela\n⚽ Pelota\n👓 Lentes\n🔨 Martillo\n🎩 Sombrero\n💍 Anillo\n📕 Libro\n☕ Taza\n🧸 Peluche',
+    font:'Permanent Marker',color:'#ffffff',size:9,rot:0,x:.5,y:.6,foto:'',letras:{}};
+  let c=base;
+  try{c=Object.assign(base,JSON.parse(localStorage.getItem('cfg')||'{}'))}catch(e){}
+  let elegido='',cli,canal,cache={};
+  const guardar=()=>{try{localStorage.setItem('cfg',JSON.stringify(c))}catch(e){$('nom').textContent='Memoria llena: usa imágenes más pequeñas'}};
+  const img=src=>cache[src]||(cache[src]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=src}));
+
+  async function pintar(cv,texto){
+    const x=cv.getContext('2d');
+    if(c.foto){const f=await img(c.foto);cv.width=f.width;cv.height=f.height;x.drawImage(f,0,0)}
+    else{cv.width=900;cv.height=1200;cv.height=1950;const g=x.createLinearGradient(0,0,900,1950);g.addColorStop(0,'#1b2a5a');g.addColorStop(1,'#7a3b6e');x.fillStyle=g;x.fillRect(0,0,900,1950)}
+    if(!texto)return;
+    const W=cv.width,px=W*c.size/100;
+    await document.fonts.load(px+'px "'+c.font+'"').catch(()=>{});
+    const l=c.letras[texto]&&await img(c.letras[texto]);
+    x.save();x.translate(W*c.x,cv.height*c.y);x.rotate(c.rot*Math.PI/180);x.globalAlpha=.92;
+    if(l){const w=px*4,h=w*l.height/l.width;x.drawImage(l,-w/2,-h/2,w,h)}
+    else{x.font=px+'px "'+c.font+'"';x.fillStyle=c.color;x.textAlign='center';x.textBaseline='middle';x.fillText(texto,0,0,W*.9)}
+    x.restore();
+  }
+  const foto=()=>{ver('foto');pintar($('c'),elegido)};
+
+  function conectar(){
+    if(!c.url||!c.key||!window.supabase)return;
+    if(canal)cli.removeChannel(canal);
+    cli=supabase.createClient(c.url,c.key);
+    const llega=(p,fin)=>{elegido=p.payload.n;if($('foto').classList.contains('on'))foto();
+      else if($('qr').classList.contains('on'))foto();
+      $('dot').style.background=fin?'#30d158':'#ff9f0a';if(fin)navigator.vibrate?.([80,60,80])};
+    canal=cli.channel(c.sala).on('broadcast',{event:'viendo'},p=>llega(p,false)).on('broadcast',{event:'fin'},p=>llega(p,true))
+      .subscribe(s=>{if(s==='SUBSCRIBED')$('dot').style.background='#777'});
+  }
+
+  const campos=['url','key','lista','font','color','size','rot'];
+  const vista=()=>pintar($('prev'),$('obj').value);
+  const llenar=()=>{$('obj').replaceChildren(...parse(c.lista).map(([,n])=>new Option(n)));vista()};
+  function ajustes(){ver('cfg');campos.forEach(k=>$(k).value=c[k]);llenar()}
+  campos.forEach(k=>$(k).oninput=e=>{let v=e.target.value;if(k==='url')v=v.trim().replace(/\/+$/,'').replace(/\/rest\/v1$/,'');c[k]=v;guardar();k==='lista'?llenar():vista()});
+  $('obj').onchange=vista;
+
+  async function leer(file,max,sinFondo){
+    const u=URL.createObjectURL(file),i=await img(u),k=Math.min(1,max/Math.max(i.width,i.height));
+    const cv=document.createElement('canvas');cv.width=i.width*k;cv.height=i.height*k;
+    const x=cv.getContext('2d');x.drawImage(i,0,0,cv.width,cv.height);
+    if(!sinFondo)return cv.toDataURL('image/jpeg',.82);
+    const d=x.getImageData(0,0,cv.width,cv.height),p=d.data;
+    for(let j=0;j<p.length;j+=4){const lum=(p[j]+p[j+1]+p[j+2])/3;p[j+3]=Math.max(0,Math.min(255,(150-lum)*5))}
+    x.putImageData(d,0,0);return cv.toDataURL();
+  }
+  $('fFoto').onchange=async e=>{if(!e.target.files[0])return;c.foto=await leer(e.target.files[0],1200);guardar();vista()};
+  $('fLetra').onchange=async e=>{if(!e.target.files[0])return;c.letras[$('obj').value]=await leer(e.target.files[0],500,true);guardar();vista();e.target.value=''};
+  $('quitar').onclick=()=>{delete c.letras[$('obj').value];guardar();vista()};
+
+  const mover=e=>{const r=$('prev').getBoundingClientRect(),cv=$('prev'),k=Math.min(r.width/cv.width,r.height/cv.height),w=cv.width*k,h=cv.height*k;
+    c.x=(e.clientX-r.left-(r.width-w)/2)/w;c.y=(e.clientY-r.top-(r.height-h)/2)/h;guardar();vista()};
+  $('prev').onpointerdown=e=>{$('prev').setPointerCapture(e.pointerId);mover(e)};
+  $('prev').onpointermove=e=>{if(e.buttons)mover(e)};
+
+  $('volver').onclick=()=>{elegido='';conectar();foto()};
+  $('listo').onclick=foto;
+  $('verQR').onclick=()=>{
+    if(!c.url||!c.key){alert('Primero pon la URL y la clave de Supabase');return}
+    elegido='';conectar();
+    const data=btoa(unescape(encodeURIComponent(JSON.stringify({u:c.url,k:c.key,s:c.sala,o:parse(c.lista)}))));
+    const q=qrcode(0,'L');q.addData(location.origin+location.pathname+'#v='+encodeURIComponent(data));q.make();
+    $('qrimg').src=q.createDataURL(6,8);ver('qr');
+  };
+
+  let y0=null;
+  addEventListener('touchstart',e=>{if(e.touches.length===3)y0=e.touches[0].clientY},{passive:true});
+  addEventListener('touchmove',e=>{if(y0!==null&&e.touches.length===3&&e.touches[0].clientY-y0>60){y0=null;ajustes()}},{passive:true});
+  addEventListener('keydown',e=>{if(e.key==='Escape')ajustes()});
+
+  const despierto=()=>navigator.wakeLock?.request('screen').catch(()=>{});despierto();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)despierto()});
+  const s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
+  s.onload=conectar;document.head.append(s);
+  c.url?foto():ajustes();
+  guardar();
+}
+</script>
+</body></html>
