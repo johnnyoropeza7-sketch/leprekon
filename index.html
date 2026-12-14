@@ -20,17 +20,25 @@ canvas{display:block;width:100%;max-height:75dvh;object-fit:contain}
 #c{position:fixed;inset:0;width:100%;height:100%;max-height:none;object-fit:cover}
 #dot{position:fixed;left:8px;bottom:8px;width:6px;height:6px;border-radius:3px;background:#333}
 #nom{position:fixed;bottom:8px;width:100%;text-align:center;color:#555;font-size:13px}
-#cfg,#qr{padding:calc(env(safe-area-inset-top) + 16px) 16px 40px;background:#1c1c1e;min-height:100dvh}
+#cfg,#qr{padding:calc(env(safe-area-inset-top) + 16px) 16px 40px;background:linear-gradient(#0b3d24,#021208);min-height:100dvh}
 label{display:block;margin:14px 0 4px;color:#aaa;font-size:14px}
 input,textarea,select,button{width:100%;padding:11px;border-radius:10px;border:0;background:#2c2c2e;color:#fff;font-size:16px}
 button{background:#0a84ff;margin-top:12px}
 #prev{touch-action:none;margin-top:8px}
 #qr{background:#fff;color:#000;text-align:center}
 #qr img{width:80vw;max-width:340px;margin:30px auto;display:block;image-rendering:pixelated}
-#esp{height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;background:#fff;color:#111}
+#esp{position:relative;z-index:1;height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;color:#ffe9a0}
+#fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(circle at 50% 42%,#2fc574 0,#0d6b3b 24%,#043019 55%,#010704 100%)}
+#fx::before{content:"";position:absolute;left:50%;top:42%;width:260vmax;height:260vmax;translate:-50% -50%;background:repeating-conic-gradient(#ffe27a26 0 6deg,#0000 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 5%,#0000 45%);mask:radial-gradient(circle,#000 5%,#0000 45%);animation:gira 40s linear infinite}
+#fx::after{content:"";position:absolute;left:50%;top:65%;width:86vw;max-width:460px;height:15vw;max-height:80px;translate:-50% -50%;border-radius:50%;border:2px solid #ffd75a;background:radial-gradient(ellipse,#ffe27a99,#f4bd2500 70%);box-shadow:0 0 30px #f4bd25,inset 0 0 24px #f4bd25}
+#fx i{position:absolute;width:var(--t);height:var(--t);border-radius:50%;background:#ffe27a;box-shadow:0 0 12px 3px #f4bd25;animation:sube linear infinite;font:normal 26px serif;color:#8dffb4}
+#fx i:not(:empty){background:none;box-shadow:none;width:auto;height:auto}
+@keyframes gira{to{rotate:1turn}}
+#esp img{width:72vw;max-width:420px;height:45dvh;object-fit:contain;filter:drop-shadow(0 24px 22px #000b) drop-shadow(0 0 40px #f4bd2577);animation:flotar 3s ease-in-out infinite alternate}
+@keyframes flotar{from{translate:0 -8px}to{translate:0 8px}}
 #esp section{height:100dvh;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
 #esp b{font-size:40vw;line-height:1.2;font-weight:400}
-#esp h2{font-size:30px}
+#esp h2{font:700 36px Georgia,serif;text-shadow:0 0 22px #f4bd25aa;margin-top:18px}
 #intro{position:fixed;inset:0;z-index:9;overflow:hidden;background:radial-gradient(circle at 50% 42%,#14794a,#04321d 45%,#010a06);transition:opacity .8s}
 #intro h1{position:absolute;top:calc(env(safe-area-inset-top) + 4%);width:100%;text-align:center;font:700 44px Georgia,serif;color:#ffd75a;text-shadow:0 0 24px #f4bd25aa}
 #intro p{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 4%);width:100%;text-align:center;font:italic 20px Georgia,serif;color:#e9ffe9}
@@ -73,12 +81,28 @@ hash?espectador():mago();
 
 function parse(t){return t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf(' ');return i<0?['',l]:[l.slice(0,i),l.slice(i+1)]})}
 
+const LISTA="📱 Celular\n💻 Laptop\n🖥️ Computadora\n⌨️ Teclado\n🖱️ Mouse\n🖨️ Impresora\n☎️ Teléfono\n📠 Fax\n🔋 Batería\n🔌 Enchufe\n💡 Foco\n🔦 Linterna\n🕯️ Vela\n🖊️ Lapicero\n🖋️ Pluma fuente\n✏️ Lápiz\n🖍️ Crayón\n🖌️ Pincel\n📝 Apuntes\n💼 Maletín\n📁 Carpeta\n🗂️ Archivador\n📅 Calendario\n🗒️ Libreta\n📋 Portapapeles\n📌 Chinche\n📍 Alfiler\n📎 Clip\n📏 Regla\n📐 Escuadra\n✂️ Tijeras\n🗃️ Fichero\n🗄️ Gaveta\n🗑️ Tacho\n🔒 Candado\n🔑 Llave\n🗝️ Llave antigua\n🔨 Martillo\n🪓 Hacha\n🔧 Llave inglesa\n🪛 Destornillador\n🔩 Tornillo\n⚙️ Engranaje\n⚖️ Balanza\n⛓️ Cadena\n🧰 Caja de herramientas\n🧲 Imán\n🪜 Escalera\n💉 Jeringa\n💊 Pastilla\n🩹 Curita\n🩺 Estetoscopio\n🚪 Puerta\n🪞 Espejo\n🪟 Ventana\n🛏️ Cama\n🛋️ Sofá\n🪑 Silla\n🚽 Inodoro\n🪠 Desatascador\n🚿 Ducha\n🛁 Tina\n🪒 Afeitadora\n🧴 Crema\n🧷 Imperdible\n🧹 Escoba\n🧺 Canasta\n🧻 Papel higiénico\n🪣 Balde\n🧼 Jabón\n🪥 Cepillo de dientes\n🧽 Esponja\n🧯 Extintor\n🛒 Carrito de compras\n📺 Televisor\n📻 Radio\n📹 Videocámara\n📷 Cámara\n📽️ Proyector\n🔍 Lupa\n📚 Libros\n📕 Libro\n📖 Libro abierto\n📰 Periódico\n🏷️ Etiqueta\n💰 Bolsa de dinero\n🪙 Moneda\n💳 Tarjeta\n✉️ Sobre\n📦 Caja\n📥 Bandeja\n🔖 Marcador de libro\n👓 Lentes\n🕶️ Gafas de sol\n👔 Corbata\n👕 Camiseta\n👖 Pantalón\n🧣 Bufanda\n🧤 Guantes\n🧥 Abrigo\n🧦 Medias\n👗 Vestido\n👜 Cartera\n🎒 Mochila\n👟 Zapatilla\n👑 Corona\n🎩 Sombrero\n🧢 Gorra\n💄 Labial\n💍 Anillo\n💎 Diamante\n☂️ Paraguas\n⌚ Reloj\n⏰ Despertador\n⌛ Reloj de arena\n🌡️ Termómetro\n🫖 Tetera\n☕ Taza\n🍼 Biberón\n🍷 Copa\n🥤 Vaso\n🍴 Cubiertos\n🥄 Cuchara\n🔪 Cuchillo\n🍽️ Plato\n🏺 Jarrón\n🧂 Salero\n🍳 Sartén\n🍲 Olla\n🧸 Peluche\n🎈 Globo\n🎁 Regalo\n⚽ Pelota\n🏀 Balón de básquet\n🎾 Pelota de tenis\n🎮 Mando de juego\n🎲 Dado\n🧩 Rompecabezas\n♟️ Peón de ajedrez\n🃏 Comodín\n🪀 Yoyo\n🪁 Cometa\n🎸 Guitarra\n🎻 Violín\n🎺 Trompeta\n🥁 Tambor\n🎧 Audífonos\n🎤 Micrófono\n🎨 Paleta de pintor\n🪴 Maceta\n💐 Ramo de flores\n🖼️ Cuadro\n🪄 Varita\n🔮 Bola de cristal\n🧵 Hilo\n🧶 Lana\n🪡 Aguja\n🧳 Maleta\n🚲 Bicicleta\n🔔 Campana\n🏆 Trofeo\n🥇 Medalla\n🗺️ Mapa\n🧭 Brújula";
+const D={"📱":"Mobile phone","💻":"Laptop","🖥️":"Desktop computer","⌨️":"Keyboard","🖱️":"Computer mouse","🖨️":"Printer","☎️":"Telephone","📠":"Fax machine","🔋":"Battery","🔌":"Electric plug","💡":"Light bulb","🔦":"Flashlight","🕯️":"Candle","🖊️":"Pen","🖋️":"Fountain pen","✏️":"Pencil","🖍️":"Crayon","🖌️":"Paintbrush","📝":"Memo","💼":"Briefcase","📁":"File folder","🗂️":"Card index dividers","📅":"Calendar","🗒️":"Spiral notepad","📋":"Clipboard","📌":"Pushpin","📍":"Round pushpin","📎":"Paperclip","📏":"Straight ruler","📐":"Triangular ruler","✂️":"Scissors","🗃️":"Card file box","🗄️":"File cabinet","🗑️":"Wastebasket","🔒":"Locked","🔑":"Key","🗝️":"Old key","🔨":"Hammer","🪓":"Axe","🔧":"Wrench","🪛":"Screwdriver","🔩":"Nut and bolt","⚙️":"Gear","⚖️":"Balance scale","⛓️":"Chains","🧰":"Toolbox","🧲":"Magnet","🪜":"Ladder","💉":"Syringe","💊":"Pill","🩹":"Adhesive bandage","🩺":"Stethoscope","🚪":"Door","🪞":"Mirror","🪟":"Window","🛏️":"Bed","🛋️":"Couch and lamp","🪑":"Chair","🚽":"Toilet","🪠":"Plunger","🚿":"Shower","🛁":"Bathtub","🪒":"Razor","🧴":"Lotion bottle","🧷":"Safety pin","🧹":"Broom","🧺":"Basket","🧻":"Roll of paper","🪣":"Bucket","🧼":"Soap","🪥":"Toothbrush","🧽":"Sponge","🧯":"Fire extinguisher","🛒":"Shopping cart","📺":"Television","📻":"Radio","📹":"Video camera","📷":"Camera","📽️":"Film projector","🔍":"Magnifying glass tilted left","📚":"Books","📕":"Closed book","📖":"Open book","📰":"Newspaper","🏷️":"Label","💰":"Money bag","🪙":"Coin","💳":"Credit card","✉️":"Envelope","📦":"Package","📥":"Inbox tray","🔖":"Bookmark","👓":"Glasses","🕶️":"Sunglasses","👔":"Necktie","👕":"T-shirt","👖":"Jeans","🧣":"Scarf","🧤":"Gloves","🧥":"Coat","🧦":"Socks","👗":"Dress","👜":"Handbag","🎒":"Backpack","👟":"Running shoe","👑":"Crown","🎩":"Top hat","🧢":"Billed cap","💄":"Lipstick","💍":"Ring","💎":"Gem stone","☂️":"Umbrella","⌚":"Watch","⏰":"Alarm clock","⌛":"Hourglass done","🌡️":"Thermometer","🫖":"Teapot","☕":"Hot beverage","🍼":"Baby bottle","🍷":"Wine glass","🥤":"Cup with straw","🍴":"Fork and knife","🥄":"Spoon","🔪":"Kitchen knife","🍽️":"Fork and knife with plate","🏺":"Amphora","🧂":"Salt","🍳":"Cooking","🍲":"Pot of food","🧸":"Teddy bear","🎈":"Balloon","🎁":"Wrapped gift","⚽":"Soccer ball","🏀":"Basketball","🎾":"Tennis","🎮":"Video game","🎲":"Game die","🧩":"Puzzle piece","♟️":"Chess pawn","🃏":"Joker","🪀":"Yo-yo","🪁":"Kite","🎸":"Guitar","🎻":"Violin","🎺":"Trumpet","🥁":"Drum","🎧":"Headphone","🎤":"Microphone","🎨":"Artist palette","🪴":"Potted plant","💐":"Bouquet","🖼️":"Framed picture","🪄":"Magic wand","🔮":"Crystal ball","🧵":"Thread","🧶":"Yarn","🪡":"Sewing needle","🧳":"Luggage","🚲":"Bicycle","🔔":"Bell","🏆":"Trophy","🥇":"1st place medal","🗺️":"World map","🧭":"Compass"};
+function imagen(e,n){
+  const propia=n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'-')+'.jpg';
+  const fuentes=[propia];
+  if(D[e])fuentes.push('https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/'+encodeURIComponent(D[e])+'/3D/'+D[e].toLowerCase().replace(/ /g,'_')+'_3d.png');
+  const i=document.createElement('img');i.alt=n;i.loading='lazy';
+  i.onerror=()=>{if(fuentes.length)i.src=fuentes.shift();else{const b=document.createElement('b');b.textContent=e;i.replaceWith(b)}};
+  i.src=fuentes.shift();return i;
+}
+
 function espectador(){
   const d=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(hash[1])))));
   document.title='Objetos';
   const box=$('esp');ver('esp');
   box.innerHTML='<section><h2>Desliza hacia arriba</h2><p>Quédate en un objeto y memorízalo</p></section>';
-  d.o.forEach(([e,n])=>{const s=document.createElement('section');s.dataset.n=n;const b=document.createElement('b');b.textContent=e;const h=document.createElement('h2');h.textContent=n;s.append(b,h);box.append(s)});
+  const objetos=d.o||[...parse(LISTA),...(d.x||[])];
+  for(let j=objetos.length-1;j>0;j--){const k=Math.random()*(j+1)|0;[objetos[j],objetos[k]]=[objetos[k],objetos[j]]}
+  const fx=document.createElement('div');fx.id='fx';
+  for(let j=0;j<45;j++){const p=document.createElement('i');if(j%5===0)p.textContent='☘';p.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*110}%;--t:${2+Math.random()*6}px;animation-duration:${6+Math.random()*8}s;animation-delay:-${Math.random()*12}s`;fx.append(p)}
+  document.body.prepend(fx);
+  objetos.forEach(([e,n])=>{const s=document.createElement('section');s.dataset.n=n;const b=imagen(e,n);const h=document.createElement('h2');h.textContent=n;s.append(b,h);box.append(s)});
   let actual='',fin=false,t;
   const enviar=ev=>fetch(d.u+'/realtime/v1/api/broadcast',{method:'POST',keepalive:true,
     headers:{'Content-Type':'application/json',apikey:d.k,...(d.k.startsWith('sb_')?{}:{Authorization:'Bearer '+d.k})},
@@ -108,10 +132,11 @@ function intro(){
 function mago(){
   intro();
   const base={url:'',key:'',sala:'s'+Math.random().toString(36).slice(2,10),
-    lista:'🔑 Llave\n⌚ Reloj\n☂️ Paraguas\n📷 Cámara\n🎸 Guitarra\n✂️ Tijeras\n🕯️ Vela\n⚽ Pelota\n👓 Lentes\n🔨 Martillo\n🎩 Sombrero\n💍 Anillo\n📕 Libro\n☕ Taza\n🧸 Peluche',
+    lista:LISTA,
     font:'Permanent Marker',color:'#ffffff',size:9,rot:0,x:.5,y:.6,foto:'',letras:{}};
   let c=base;
   try{c=Object.assign(base,JSON.parse(localStorage.getItem('cfg')||'{}'))}catch(e){}
+  if(c.v!==2){const nombres=new Set(parse(LISTA).map(x=>x[1]));c.lista=[LISTA,...parse(c.lista).filter(x=>!nombres.has(x[1])).map(x=>x.join(' '))].join('\n');c.v=2}
   let elegido='',cli,canal,cache={};
   const guardar=()=>{try{localStorage.setItem('cfg',JSON.stringify(c))}catch(e){$('nom').textContent='Memoria llena: usa imágenes más pequeñas'}};
   const img=src=>cache[src]||(cache[src]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=src}));
@@ -119,7 +144,7 @@ function mago(){
   async function pintar(cv,texto){
     const x=cv.getContext('2d');
     if(c.foto){const f=await img(c.foto);cv.width=f.width;cv.height=f.height;x.drawImage(f,0,0)}
-    else{cv.width=900;cv.height=1200;cv.height=1950;const g=x.createLinearGradient(0,0,900,1950);g.addColorStop(0,'#1b2a5a');g.addColorStop(1,'#7a3b6e');x.fillStyle=g;x.fillRect(0,0,900,1950)}
+    else{cv.width=900;cv.height=1200;cv.height=1950;const g=x.createLinearGradient(0,0,900,1950);g.addColorStop(0,'#17874f');g.addColorStop(1,'#010a06');x.fillStyle=g;x.fillRect(0,0,900,1950)}
     if(!texto)return;
     const W=cv.width,px=W*c.size/100;
     await document.fonts.load(px+'px "'+c.font+'"').catch(()=>{});
@@ -172,7 +197,7 @@ function mago(){
   $('verQR').onclick=()=>{
     if(!c.url||!c.key){alert('Primero pon la URL y la clave de Supabase');return}
     elegido='';conectar();
-    const data=btoa(unescape(encodeURIComponent(JSON.stringify({u:c.url,k:c.key,s:c.sala,o:parse(c.lista)}))));
+    const data=btoa(unescape(encodeURIComponent(JSON.stringify({u:c.url,k:c.key,s:c.sala,...(c.lista.startsWith(LISTA)?{x:parse(c.lista.slice(LISTA.length))}:{o:parse(c.lista)})}))));
     const q=qrcode(0,'L');q.addData(location.origin+location.pathname+'#v='+encodeURIComponent(data));q.make();
     $('qrimg').src=q.createDataURL(6,8);ver('qr');
   };
