@@ -3,7 +3,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Inicio</title>
+<title>ˈleprəˌkôn</title>
+<meta name="apple-mobile-web-app-title" content="ˈleprəˌkôn">
+<link rel="apple-touch-icon" href="icono.png">
+<link rel="icon" href="icono.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Permanent+Marker&family=Rock+Salt&family=Shadows+Into+Light&family=Indie+Flower&family=Gochi+Hand&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -28,6 +31,17 @@ button{background:#0a84ff;margin-top:12px}
 #esp section{height:100dvh;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
 #esp b{font-size:40vw;line-height:1.2;font-weight:400}
 #esp h2{font-size:30px}
+#intro{position:fixed;inset:0;z-index:9;overflow:hidden;background:radial-gradient(circle at 50% 42%,#14794a,#04321d 45%,#010a06);transition:opacity .8s}
+#intro h1{position:absolute;top:calc(env(safe-area-inset-top) + 4%);width:100%;text-align:center;font:700 44px Georgia,serif;color:#ffd75a;text-shadow:0 0 24px #f4bd25aa}
+#intro p{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 4%);width:100%;text-align:center;font:italic 20px Georgia,serif;color:#e9ffe9}
+#intro figure{position:absolute;width:31%;max-width:150px;translate:-50% -50%;text-align:center;animation:flota 3s ease-in-out infinite alternate,llega 1.2s cubic-bezier(.2,1.6,.4,1) backwards}
+#intro svg{width:100%;filter:drop-shadow(0 12px 14px #000a) drop-shadow(0 0 16px #3fd67a77)}
+#intro figcaption{font:700 19px Georgia,serif;color:#ffe9a0;text-shadow:0 2px 6px #000}
+#intro i{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffe27a;box-shadow:0 0 12px 3px #f4bd25;animation:sube linear infinite}
+@keyframes flota{from{transform:translateY(-9px) rotate(-4deg)}to{transform:translateY(9px) rotate(4deg)}}
+@keyframes llega{from{scale:0;opacity:0}}
+@keyframes sube{from{transform:translateY(0);opacity:0}30%{opacity:1}to{transform:translateY(-60vh);opacity:0}}
+@media(prefers-reduced-motion:reduce){#intro *{animation:none!important}}
 </style></head><body>
 
 <div id="foto" class="v"><canvas id="c"></canvas><div id="nom"></div><i id="dot"></i></div>
@@ -79,7 +93,20 @@ function espectador(){
   });
 }
 
+function intro(){
+  const svg='<svg viewBox="0 0 200 200">'+"<defs><linearGradient id=\"h\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#3fd67a\"/><stop offset=\"1\" stop-color=\"#05502a\"/></linearGradient><radialGradient id=\"p\" cx=\".4\" cy=\".35\" r=\".8\"><stop offset=\"0\" stop-color=\"#ffe3c4\"/><stop offset=\"1\" stop-color=\"#e59a6c\"/></radialGradient><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ff9d2e\"/><stop offset=\"1\" stop-color=\"#a83c06\"/></linearGradient><linearGradient id=\"o\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff3a6\"/><stop offset=\".5\" stop-color=\"#f4bd25\"/><stop offset=\"1\" stop-color=\"#9a6a05\"/></linearGradient></defs><path d=\"M52 104L20 86Q24 122 56 130ZM148 104l32-18q-4 36-36 44Z\" fill=\"url(#p)\"/><ellipse cx=\"100\" cy=\"112\" rx=\"52\" ry=\"50\" fill=\"url(#p)\"/><path d=\"M48 112Q44 178 100 194Q156 178 152 112Q140 146 122 138Q100 126 78 138Q60 146 48 112Z\" fill=\"url(#b)\"/><path d=\"M62 160q10 14 22 14M138 160q-10 14-22 14M100 166v18\" stroke=\"#ffc56b\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M76 140Q100 168 124 140Q100 148 76 140Z\" fill=\"#5a1308\"/><path d=\"M82 142h36l-4 6H86Z\" fill=\"#fff\"/><g fill=\"#fff\"><ellipse cx=\"80\" cy=\"102\" rx=\"11\" ry=\"12\"/><ellipse cx=\"120\" cy=\"102\" rx=\"11\" ry=\"12\"/></g><g fill=\"#157a46\"><circle cx=\"81\" cy=\"104\" r=\"7\"/><circle cx=\"119\" cy=\"104\" r=\"7\"/></g><g fill=\"#04140b\"><circle cx=\"81\" cy=\"104\" r=\"3.5\"/><circle cx=\"119\" cy=\"104\" r=\"3.5\"/></g><g fill=\"#fff\"><circle cx=\"84\" cy=\"101\" r=\"2.5\"/><circle cx=\"122\" cy=\"101\" r=\"2.5\"/></g><path d=\"M66 88q14-12 28-2M134 88q-14-12-28-2\" stroke=\"#b8500c\" stroke-width=\"7\" fill=\"none\" stroke-linecap=\"round\"/><ellipse cx=\"100\" cy=\"123\" rx=\"13\" ry=\"11\" fill=\"#ee8a6a\"/><g fill=\"#ff6a5a\" opacity=\".4\"><circle cx=\"66\" cy=\"124\" r=\"10\"/><circle cx=\"134\" cy=\"124\" r=\"10\"/></g><path d=\"M100 135Q80 126 68 144Q88 148 100 137Q112 148 132 144Q120 126 100 135Z\" fill=\"url(#b)\"/><path d=\"M62 72L68 14Q100 2 132 14L138 72Z\" fill=\"url(#h)\"/><path d=\"M63 62L65 44Q100 36 135 44L137 62Q100 52 63 62Z\" fill=\"#07190f\"/><rect x=\"86\" y=\"41\" width=\"28\" height=\"22\" rx=\"3\" fill=\"none\" stroke=\"url(#o)\" stroke-width=\"6\"/><ellipse cx=\"100\" cy=\"72\" rx=\"68\" ry=\"12\" fill=\"url(#h)\"/><g fill=\"#8dffb4\" transform=\"translate(130 46)\"><circle cx=\"0\" cy=\"-7\" r=\"7\"/><circle cx=\"-7\" cy=\"3\" r=\"7\"/><circle cx=\"7\" cy=\"3\" r=\"7\"/></g>"+'</svg>';
+  const d=document.createElement('div');d.id='intro';
+  d.innerHTML='<h1>ˈleprəˌkôn</h1><p>Por el Mentalista Camilo</p>';
+  [['Carlito',28,22],['Grinea',72,22],['Jacinta',18,45],['Marín',50,42],['Arango',82,45],['Martín',29,68],['Alfonso',71,68]].forEach(([n,x,y],i)=>{
+    const f=document.createElement('figure');f.style.cssText=`left:${x}%;top:${y}%;animation-delay:-${i*.7}s,${i*.18}s`;
+    f.innerHTML=svg+'<figcaption>'+n+'</figcaption>';d.append(f)});
+  for(let i=0;i<40;i++){const p=document.createElement('i');p.style.cssText=`left:${Math.random()*100}%;top:${50+Math.random()*60}%;animation-duration:${3+Math.random()*4}s;animation-delay:-${Math.random()*5}s`;d.append(p)}
+  const fin=()=>{d.style.opacity=0;setTimeout(()=>d.remove(),800)};
+  d.onclick=fin;setTimeout(fin,5500);document.body.append(d);
+}
+
 function mago(){
+  intro();
   const base={url:'',key:'',sala:'s'+Math.random().toString(36).slice(2,10),
     lista:'🔑 Llave\n⌚ Reloj\n☂️ Paraguas\n📷 Cámara\n🎸 Guitarra\n✂️ Tijeras\n🕯️ Vela\n⚽ Pelota\n👓 Lentes\n🔨 Martillo\n🎩 Sombrero\n💍 Anillo\n📕 Libro\n☕ Taza\n🧸 Peluche',
     font:'Permanent Marker',color:'#ffffff',size:9,rot:0,x:.5,y:.6,foto:'',letras:{}};
